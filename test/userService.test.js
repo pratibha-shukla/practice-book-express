@@ -11,8 +11,8 @@ test.beforeEach(() => {
 });
 
 test('registerUser trims the username, hashes the password, and stores the user', async () => {
-  const userService = loadFresh('practice-book-express/services/userService');
-  const { users } = require('../practice-book-express/models');
+  const userService = loadFresh('services/userService');
+  const { users } = require('../models');
 
   const user = await userService.registerUser('  alice  ', 'password123');
 
@@ -23,7 +23,7 @@ test('registerUser trims the username, hashes the password, and stores the user'
 });
 
 test('registerUser returns null when required fields are missing', async () => {
-  const userService = loadFresh('practice-book-express/services/userService');
+  const userService = loadFresh('services/userService');
 
   await assert.doesNotReject(async () => {
     assert.equal(await userService.registerUser('', 'password123'), null);
@@ -32,7 +32,7 @@ test('registerUser returns null when required fields are missing', async () => {
 });
 
 test('registerUser throws when the username already exists', async () => {
-  const userService = loadFresh('practice-book-express/services/userService');
+  const userService = loadFresh('services/userService');
 
   await userService.registerUser('alice', 'password123');
 
@@ -43,7 +43,7 @@ test('registerUser throws when the username already exists', async () => {
 });
 
 test('loginUser returns a signed token for valid credentials', async () => {
-  const userService = loadFresh('practice-book-express/services/userService');
+  const userService = loadFresh('services/userService');
 
   await userService.registerUser('alice', 'password123');
   const token = await userService.loginUser('  alice  ', 'password123');
@@ -54,7 +54,7 @@ test('loginUser returns a signed token for valid credentials', async () => {
 });
 
 test('loginUser returns null for invalid credentials', async () => {
-  const userService = loadFresh('practice-book-express/services/userService');
+  const userService = loadFresh('services/userService');
 
   await userService.registerUser('alice', 'password123');
 

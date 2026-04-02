@@ -9,7 +9,7 @@ test.beforeEach(() => {
 });
 
 test('integration flow covers auth, protected routes, and user-specific book libraries', async (t) => {
-  const app = loadFresh('practice-book-express/app');
+  const app = loadFresh('app');
   const server = app.listen(0);
 
   t.after(() => {

@@ -27,7 +27,7 @@ function createResponseRecorder() {
 }
 
 test('authMiddleware accepts a valid bearer token', () => {
-  const authMiddleware = loadFresh('practice-book-express/middleware/authMiddleware');
+  const authMiddleware = loadFresh('middleware/authMiddleware');
   const token = jwt.sign({ userId: 9, username: 'alice' }, SECRET);
   const req = {
     cookies: {},
@@ -48,7 +48,7 @@ test('authMiddleware accepts a valid bearer token', () => {
 });
 
 test('authMiddleware rejects requests without a token', () => {
-  const authMiddleware = loadFresh('practice-book-express/middleware/authMiddleware');
+  const authMiddleware = loadFresh('middleware/authMiddleware');
   const req = {
     cookies: {},
     get() {
@@ -64,7 +64,7 @@ test('authMiddleware rejects requests without a token', () => {
 });
 
 test('authMiddleware clears the cookie when the cookie token is invalid', () => {
-  const authMiddleware = loadFresh('practice-book-express/middleware/authMiddleware');
+  const authMiddleware = loadFresh('middleware/authMiddleware');
   const req = {
     cookies: { token: 'invalid-token' },
     get() {

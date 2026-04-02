@@ -8,8 +8,8 @@ test.beforeEach(() => {
 });
 
 test('addBook stores the book with the authenticated owner id', () => {
-  const bookService = loadFresh('practice-book-express/services/bookService');
-  const { books } = require('../practice-book-express/models');
+  const bookService = loadFresh('services/bookService');
+  const { books } = require('../models');
 
   const book = bookService.addBook('Clean Code', 'Robert C. Martin', 7);
 
@@ -23,7 +23,7 @@ test('addBook stores the book with the authenticated owner id', () => {
 });
 
 test('getLibrary only returns books that belong to the requested user', () => {
-  const bookService = loadFresh('practice-book-express/services/bookService');
+  const bookService = loadFresh('services/bookService');
 
   bookService.addBook('Book A', 'Author A', 1);
   bookService.addBook('Book B', 'Author B', 2);

@@ -14,18 +14,18 @@ function loadFresh(modulePath) {
 
 function resetAppState() {
   [
-    'practice-book-express/app',
-    'practice-book-express/routes/authRoutes',
-    'practice-book-express/routes/bookRoutes',
-    'practice-book-express/controllers/authController',
-    'practice-book-express/controllers/bookController',
-    'practice-book-express/services/userService',
-    'practice-book-express/services/bookService',
-    'practice-book-express/middleware/authMiddleware',
-    'practice-book-express/models/index',
+    'app',
+    'routes/authRoutes',
+    'routes/bookRoutes',
+    'controllers/authController',
+    'controllers/bookController',
+    'services/userService',
+    'services/bookService',
+    'middleware/authMiddleware',
+    'models/index',
   ].forEach(clearModule);
 
-  const models = require(path.resolve(projectRoot, 'practice-book-express/models'));
+  const models = require(path.resolve(projectRoot, 'models'));
   models.users.length = 0;
   models.books.length = 0;
   return models;
