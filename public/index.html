@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Personal Library</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero-card">
+            <p class="eyebrow">Book Tracker</p>
+            <h1>My Personal Library</h1>
+            <p class="hero-copy">Create an account, sign in, and keep a simple private list of the books you want to remember.</p>
+
+            <p id="status-message" class="status-message" aria-live="polite"></p>
+
+            <div id="auth-box" class="panel">
+                <h2>Welcome back</h2>
+                <p class="panel-copy">Use your username and password to log in, or create a new account first.</p>
+                <label class="field-label" for="user">Username</label>
+                <input type="text" id="user" placeholder="Enter your username" autocomplete="username">
+                <label class="field-label" for="pass">Password</label>
+                <input type="password" id="pass" placeholder="Enter your password" autocomplete="current-password">
+                <div class="button-row">
+                    <button type="button" class="primary-button" id="login-button">Log In</button>
+                    <button type="button" class="secondary-button" id="signup-button">Sign Up</button>
+                </div>
+            </div>
+
+            <div id="library-box" class="panel hidden">
+                <div class="panel-header">
+                    <div>
+                        <h2>Your Library</h2>
+                        <p class="panel-copy">Add titles and see only the books saved under your account.</p>
+                    </div>
+                    <button type="button" class="ghost-button" id="logout-button">Log Out</button>
+                </div>
+
+                <label class="field-label" for="title">Book Title</label>
+                <input type="text" id="title" placeholder="The Great Gatsby">
+                <label class="field-label" for="author">Author</label>
+                <input type="text" id="author" placeholder="F. Scott Fitzgerald">
+                <button type="button" class="primary-button" id="add-book-button">Add to Library</button>
+
+                <div class="library-header">
+                    <h3>Saved Books</h3>
+                    <span id="book-count" class="count-pill">0 books</span>
+                </div>
+                <div id="book-list" class="book-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const authBox = document.getElementById('auth-box');
+        const libraryBox = document.getElementById('library-box');
+        const statusMessage = document.getElementById('status-message');
+        const bookList = document.getElementById('book-list');
+        const bookCount = document.getElementById('book-count');
+
+        document.getElementById('login-button').addEventListener('click', login);
+        document.getElementById('signup-button').addEventListener('click', signup);
+        document.getElementById('add-book-button').addEventListener('click', addBook);
+        document.getElementById('logout-button').addEventListener('click', logout);
+
+        async function signup() {
+            const username = document.getElementById('user').value.trim();
+            const password = document.getElementById('pass').value;
+
+            if (!username || !password) {
+                setStatus('Please enter both a username and password.', true);
+                return;
+            }
+
+            const response = await apiRequest('/auth/signup', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                setStatus('Account created. You can log in now.');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('user').value.trim();
+            const password = document.getElementById('pass').value;
+
+            if (!username || !password) {
+                setStatus('Please enter both a username and password.', true);
+                return;
+            }
+
+            const response = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                showLibrary();
+                setStatus('Signed in successfully.');
+                await loadBooks();
+            }
+        }
+
+        async function addBook() {
+            const title = document.getElementById('title').value.trim();
+            const author = document.getElementById('author').value.trim();
+
+            if (!title || !author) {
+                setStatus('Please enter both a title and an author.', true);
+                return;
+            }
+
+            const response = await apiRequest('/api/books', {
+                method: 'POST',
+                body: JSON.stringify({ title, author })
+            });
+
+            if (response.ok) {
+                document.getElementById('title').value = '';
+                document.getElementById('author').value = '';
+                setStatus('Book added to your library.');
+                await loadBooks();
+            }
+        }
+
+        async function loadBooks() {
+            const response = await apiRequest('/api/books');
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    showAuth();
+                }
+                return;
+            }
+
+            const books = await response.json();
+            bookCount.textContent = books.length === 1 ? '1 book' : books.length + ' books';
+
+            if (!books.length) {
+                bookList.innerHTML = '<p class="empty-state">No books saved yet. Add your first title above.</p>';
+                return;
+            }
+
+            bookList.innerHTML = books.map(book => `
+                <article class="book-card">
+                    <h4>${escapeHtml(book.title)}</h4>
+                    <p>by ${escapeHtml(book.author)}</p>
+                </article>
+            `).join('');
+        }
+
+        async function logout() {
+            const response = await apiRequest('/auth/logout', { method: 'POST' });
+
+            if (response.ok) {
+                showAuth();
+                setStatus('You have been logged out.');
+            }
+        }
+
+        async function apiRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    ...options
+                });
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({ message: 'Request failed' }));
+                    setStatus(data.message || 'Request failed', true);
+                }
+
+                return response;
+            } catch (error) {
+                setStatus('Could not connect to the server.', true);
+                return { ok: false, status: 500, json: async () => ({}) };
+            }
+        }
+
+        function showLibrary() {
+            authBox.classList.add('hidden');
+            libraryBox.classList.remove('hidden');
+        }
+
+        function showAuth() {
+            libraryBox.classList.add('hidden');
+            authBox.classList.remove('hidden');
+            bookList.innerHTML = '';
+            bookCount.textContent = '0 books';
+        }
+
+        function setStatus(message, isError = false) {
+            statusMessage.textContent = message;
+            statusMessage.className = isError ? 'status-message error' : 'status-message success';
+        }
+
+        function escapeHtml(value) {
+            return value
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        loadBooks().then(() => {
+            if (bookList.innerHTML) {
+                showLibrary();
+            }
+        });
+    </script>
+</body>
+</html>
